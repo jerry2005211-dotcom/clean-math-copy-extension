@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>乾淨複製 - 上下標與公式助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">x²</div>
+        <div>
+          <h1>乾淨複製</h1>
+          <p class="subtitle">上下標 · 平方 · 度數 · 公式淨化</p>
+        </div>
+      </div>
+      <label class="switch" title="啟用或暫停自動淨化複製">
+        <input type="checkbox" id="toggle-enabled" checked />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="card" id="settings-panel">
+      <div class="field">
+        <label class="field-label" for="select-html-mode">Word / Google 文件貼上格式</label>
+        <select id="select-html-mode">
+          <option value="semantic">保留原生上下標（推薦，T<sub>g</sub> 顯示真正小字）</option>
+          <option value="unicode">一律改用純 Unicode 符號（m²、H₂O）</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="select-sub-fallback">純文字無對應下標時（例如 T_g）</label>
+        <select id="select-sub-fallback">
+          <option value="plain">簡潔輸出：Tg（去除混亂符號，推薦）</option>
+          <option value="underscore">保留輕量底線：T_g（無 [$ $] 包裹）</option>
+        </select>
+        <p class="hint">註：貼到 Word / Docs 時仍會保留真正下標小字。</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="select-limit-style">積分／加總上下限（純文字格式）</label>
+        <select id="select-limit-style">
+          <option value="arrow">範圍箭頭：∫[0→P]（不跑位、好閱讀，推薦）</option>
+          <option value="script">Unicode 上下標：∫₀ᴾ（緊湊符號）</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">智慧度數修正</div>
+          <div class="toggle-desc">25^\circ C、25<sup>o</sup>C → 25°C</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-degree" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">複製成功小提示</div>
+          <div class="toggle-desc">右下角顯示淨化後的簡短預覽</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-toast" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card sandbox">
+      <div class="sandbox-header">
+        <span class="field-label">即時測試 / 手動轉換</span>
+        <button id="btn-sample" type="button" class="link-btn">填入範例</button>
+      </div>
+      <textarea
+        id="sandbox-input"
+        rows="2"
+        placeholder="貼上如 [$T_g$] 約 $70^\circ\text{C}$、面積 $10\text{ m}^2$、$H_2O$..."
+      ></textarea>
+      <div class="preview-grid">
+        <div class="preview-box">
+          <div class="preview-tag">純文字（LINE / 記事本）</div>
+          <div id="preview-plain" class="preview-value">—</div>
+        </div>
+        <div class="preview-box">
+          <div class="preview-tag">富文本（Word / 文件）</div>
+          <div id="preview-html" class="preview-value">—</div>
+        </div>
+      </div>
+      <button id="btn-copy-result" type="button" class="primary-btn">複製淨化結果</button>
+    </section>
+
+    <footer class="footer">
+      平時直接 <strong>Ctrl+C</strong> 即可自動淨化，也可選字後按右鍵「乾淨複製」。
+    </footer>
+  </div>
+
+  <script src="../src/converter.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
