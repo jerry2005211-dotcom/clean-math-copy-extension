@@ -14,11 +14,16 @@
 
 ## 安裝方式（Chrome / Edge）
 
-1. 下載本專案（點選右上角 **Code → Download ZIP** 並解壓縮，或執行 `git clone https://github.com/jerry2005211-dotcom/clean-math-copy-extension.git`）。
+### 方法一：直接下載 Release 壓縮檔（最簡單，推薦）
+1. 前往 [Releases 頁面](https://github.com/jerry2005211-dotcom/clean-math-copy-extension/releases/latest) 下載最新版的 `clean-math-copy-extension-v*.zip` 並解壓縮。
 2. 在瀏覽器網址列輸入 `chrome://extensions/`（Edge 請輸入 `edge://extensions/`）。
 3. 開啟右上角的 **「開發人員模式」**。
-4. 點擊左上角的 **「載入未封裝項目」**，選擇解壓縮後的專案資料夾即可完成安裝！
-5. 可直接用瀏覽器開啟 `tests/test-page.html` 立即測試複製貼上效果。
+4. 點擊左上角的 **「載入未封裝項目」**，選擇解壓縮出來的資料夾即可完成安裝！
+
+### 方法二：從原始碼安裝
+1. 執行 `git clone https://github.com/jerry2005211-dotcom/clean-math-copy-extension.git`。
+2. 同上開啟 `chrome://extensions/` → 開啟「開發人員模式」→「載入未封裝項目」選擇本專案資料夾。
+3. 可直接用瀏覽器開啟 `tests/test-page.html` 立即測試複製貼上效果。
 
 ## 開發與測試
 

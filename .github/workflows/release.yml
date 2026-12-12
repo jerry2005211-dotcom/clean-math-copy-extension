@@ -1,0 +1,72 @@
+name: Build & Publish Chrome Extension Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run converter unit tests
+        run: node tests/converter.test.js
+
+      - name: Package Chrome extension ZIP
+        env:
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          ZIP_NAME="clean-math-copy-extension-${TAG_NAME}.zip"
+          zip -r "${ZIP_NAME}" manifest.json README.md src popup icons \
+            -x "**/.DS_Store" "**/Thumbs.db"
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_ENV"
+          ls -lh "${ZIP_NAME}"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat << 'EOF' > release-notes.md
+          ## 乾淨複製 - 上下標與公式助手（${{ env.TAG_NAME }}）
+
+          複製網頁中的上標、下標、平方、度數與數學公式時，自動轉換為乾淨文字與排版，不再出現 `[$T_g$]`、`{\displaystyle ...}` 等混亂符號。
+
+          ### 主要功能
+          - **純文字自動轉 Unicode 上下標與符號**：`m²`、`cm³`、`25°C`、`H₂O`、`10⁻³`、`SO₄²⁻`、`φᴀ`、`Cᴘ`、`∫[0→P]`、`α`、`Δ`。
+          - **富文本保留原生上下標**：貼到 Word / Google 文件 / Notion 保留真正 `<sub>` / `<sup>` 與垂直堆疊積分上下限。
+          - **Word 原生公式（MathML）**：選取網頁公式按右鍵「複製為 Word 原生公式」，貼上 Word 自動轉為可編輯原生方程式。
+          - **支援主流數學引擎**：KaTeX、MathJax、維基百科 MathML、Gemini / ChatGPT 公式節點、`<sup>` / `<sub>`、CSS 上下標與內嵌 LaTeX。
+
+          ### 快速安裝方式（Chrome / Edge）
+          1. 下載下方附件 **`${{ env.ZIP_NAME }}`** 並解壓縮。
+          2. 網址列開啟 `chrome://extensions/`（Edge 請開 `edge://extensions/`）。
+          3. 開啟右上角 **「開發人員模式」**。
+          4. 點選左上角 **「載入未封裝項目」**，選擇剛解壓縮出來的資料夾即可使用！
+          EOF
+
+          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" "${ZIP_NAME}" --clobber
+            gh release edit "${TAG_NAME}" --notes-file release-notes.md
+          else
+            gh release create "${TAG_NAME}" "${ZIP_NAME}" \
+              --title "乾淨複製 - 上下標與公式助手 ${TAG_NAME}" \
+              --notes-file release-notes.md
+          fi
